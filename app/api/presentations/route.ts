@@ -3,8 +3,10 @@ import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import { createDeck, listDecks, toClientDeck } from "@/lib/database";
 import { uniqueDeckSlug } from "@/lib/slug";
+import { folderIdSchema } from "@/lib/folder-validation";
 
 const createDeckSchema = z.object({
+  folderId: folderIdSchema.nullable().optional(),
   title: z.string().trim().min(1).max(120),
   markdown: z.string().default("# 新しいLT\n\n- ここに話すことを書く"),
   presentationMinutes: z.number().int().min(1).max(180).default(5),
@@ -36,6 +38,7 @@ export async function POST(request: NextRequest) {
     const slug = await uniqueDeckSlug(input.title);
 
     const deck = await createDeck({
+      folderId: input.folderId,
       userId: user.id,
       title: input.title,
       markdown: input.markdown,

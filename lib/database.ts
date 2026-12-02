@@ -1,5 +1,6 @@
 import { Timestamp } from "firebase-admin/firestore";
 import { getAdminFirestore } from "@/lib/firebase-admin";
+import { createLibraryItem } from "@/lib/folder-store";
 
 export type DeckVisibility = "private" | "public";
 
@@ -13,6 +14,7 @@ export type AppUser = {
 };
 
 export type Deck = {
+  folderId?: string | null;
   id: string;
   userId: string;
   agentTokenCreatedAt?: Date | null;
@@ -29,6 +31,7 @@ export type Deck = {
 export type ClientDeck = Omit<Deck, "agentTokenHash">;
 
 export type SlideLibraryItem = {
+  folderId?: string | null;
   id: string;
   userId: string;
   title: string;
@@ -38,6 +41,7 @@ export type SlideLibraryItem = {
 };
 
 export type MediaLibraryItem = {
+  folderId?: string | null;
   id: string;
   userId: string;
   filename: string;
@@ -186,6 +190,7 @@ export async function listDecks(userId: string) {
 }
 
 export async function createDeck(input: {
+  folderId?: string | null;
   userId: string;
   title: string;
   markdown: string;
@@ -193,10 +198,10 @@ export async function createDeck(input: {
   visibility: DeckVisibility;
   slug: string;
 }) {
-  const deckRef = db().collection(collections.decks).doc();
   const now = new Date();
 
-  await deckRef.set({
+  const deckRef = await createLibraryItem("decks", {
+    folderId: input.folderId ?? null,
     userId: input.userId,
     title: input.title,
     slug: input.slug,
@@ -343,10 +348,9 @@ export async function listSlides(userId: string) {
   return byUpdatedAtDesc(slides);
 }
 
-export async function createSlide(input: { userId: string; title: string; markdown: string }) {
-  const ref = db().collection(collections.slideLibraryItems).doc();
+export async function createSlide(input: { userId: string; title: string; markdown: string; folderId?: string | null }) {
   const now = new Date();
-  await ref.set({ ...input, createdAt: now, updatedAt: now });
+  const ref = await createLibraryItem("shared", { ...input, createdAt: now, updatedAt: now });
 
   return mapSlide(ref.id, (await ref.get()).data()) as SlideLibraryItem;
 }
@@ -389,15 +393,15 @@ export async function listMedia(userId: string) {
 }
 
 export async function createMedia(input: {
+  folderId?: string | null;
   userId: string;
   filename: string;
   storagePath: string;
   contentType: string;
   size: number;
 }) {
-  const ref = db().collection(collections.mediaLibraryItems).doc();
   const now = new Date();
-  await ref.set({ ...input, createdAt: now, updatedAt: now });
+  const ref = await createLibraryItem("media", { ...input, createdAt: now, updatedAt: now });
 
   return mapMedia(ref.id, (await ref.get()).data()) as MediaLibraryItem;
 }

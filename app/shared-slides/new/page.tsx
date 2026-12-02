@@ -1,5 +1,6 @@
 import { SharedSlideEditor } from "@/components/SharedSlideEditor";
 
-export default function NewSharedSlidePage() {
-  return <SharedSlideEditor mode="new" />;
+export default async function NewSharedSlidePage({ searchParams }: { searchParams: Promise<{ folderId?: string }> }) {
+  const { folderId } = await searchParams;
+  return <SharedSlideEditor mode="new" initialFolderId={folderId} />;
 }

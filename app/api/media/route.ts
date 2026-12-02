@@ -1,13 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth";
 import { createMedia, listMedia } from "@/lib/database";
-import { mediaLibraryPath, uploadObject } from "@/lib/storage";
+import { deleteObject, mediaLibraryPath, uploadObject } from "@/lib/storage";
 import { serializeMedia, validateMediaFile } from "@/lib/media";
+import { folderIdSchema } from "@/lib/folder-validation";
+import { z } from "zod";
 
 function apiError(error: unknown) {
   if (error instanceof Response) {
     return error;
   }
+  if (error instanceof z.ZodError) return NextResponse.json({ error: "Invalid folder" }, { status: 400 });
   console.error(error);
   return NextResponse.json({ error: "Internal server error" }, { status: 500 });
 }
@@ -29,6 +32,7 @@ export async function POST(request: NextRequest) {
   try {
     const user = await requireUser(request);
     const formData = await request.formData();
+    const folderId = folderIdSchema.nullable().parse(formData.get("folderId"));
     const file = formData.get("file");
     if (!(file instanceof File)) {
       return NextResponse.json({ error: "file is required" }, { status: 400 });
@@ -43,11 +47,15 @@ export async function POST(request: NextRequest) {
     await uploadObject(storagePath, body, file.type);
 
     const media = await createMedia({
+      folderId,
       userId: user.id,
       filename: file.name,
       storagePath,
       contentType: file.type,
       size: file.size,
+    }).catch(async (error) => {
+      await deleteObject(storagePath);
+      throw error;
     });
 
     return NextResponse.json(

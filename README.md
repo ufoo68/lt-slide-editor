@@ -25,6 +25,22 @@ To use Gemini fact checking with Google Search grounding, set
 `GEMINI_API_KEY` in `.env.local`. The default model is
 `gemini-2.5-flash`; override it with `GEMINI_MODEL` if needed.
 
+## Library Folders
+
+The dashboard manages separate folders for decks, shared slides, and media.
+Create or rename folders using the folder toolbar, filter by **All** or
+**Unfiled**, and move items using the folder selector on each card.
+Deleting a folder moves its contents to Unfiled and keeps the items.
+Existing items appear in Unfiled without a data migration.
+
+New decks, shared slides, and media uploads from a selected dashboard folder
+are saved into that folder. Editor insertion drawers also support filtering
+shared slides and media by folder. Folders belong to the signed-in user.
+
+With the local services and development server running, execute
+`npm run harness:folders` to test folder persistence, movement, deletion,
+input validation, and access isolation using disposable emulator accounts.
+
 ## PDF Export
 
 In the deck editor, select **PDFエクスポート / Export PDF**, then choose

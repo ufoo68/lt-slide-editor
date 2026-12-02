@@ -1,10 +1,14 @@
 "use client";
 
+import { useState } from "react";
+import { FolderSelect, foldersForKind, useLibraryFolders } from "@/components/LibraryFolders";
+import { inFolder } from "@/lib/folders";
 import { LoadingBlock } from "@/components/LoadingBlock";
 import { useLanguage } from "@/lib/i18n";
 
 export type MediaLibraryItem = {
   contentType: string;
+  folderId?: string | null;
   id: string;
   filename: string;
   markdown: string;
@@ -35,6 +39,9 @@ export function MediaLibraryDrawer({
   onUpload,
 }: MediaLibraryDrawerProps) {
   const { t } = useLanguage();
+  const folderState = useLibraryFolders();
+  const [selectedFolder, setSelectedFolder] = useState("all");
+  const visibleItems = media.filter((item) => inFolder(item, selectedFolder));
 
   return (
     <div className="fixed inset-0 z-40">
@@ -64,11 +71,13 @@ export function MediaLibraryDrawer({
             type="file"
           />
         </label>
+        <FolderSelect folders={foldersForKind(folderState.folders, "media")} value={selectedFolder} onChange={setSelectedFolder} filter disabled={folderState.loading || !!folderState.error} />
+        {folderState.error ? <p role="alert" className="text-sm text-red-700">{folderState.error}</p> : null}
         {error ? <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</p> : null}
         <div className="grid gap-2">
           {isLoading ? <LoadingBlock label={t.mediaLoading} /> : null}
-          {!isLoading && media.length ? (
-            media.map((item) => (
+          {!isLoading && visibleItems.length ? (
+            visibleItems.map((item) => (
               <article className="rounded-md border border-line bg-white p-3" key={item.id}>
                 <div className="aspect-video overflow-hidden rounded-md border border-line bg-paper">
                   {item.contentType.startsWith("video/") ? (
@@ -97,7 +106,7 @@ export function MediaLibraryDrawer({
             ))
           ) : !isLoading ? (
             <div className="rounded-md border border-dashed border-line bg-white p-4">
-              <p className="text-sm text-stone-600">{t.noMedia}</p>
+              <p className="text-sm text-stone-600">{selectedFolder === "all" ? t.noMedia : t.emptyFolder}</p>
             </div>
           ) : null}
         </div>

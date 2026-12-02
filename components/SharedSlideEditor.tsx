@@ -38,6 +38,7 @@ type MediaLibraryItem = {
 };
 
 type SharedSlideEditorProps = {
+  initialFolderId?: string;
   mode: "new" | "edit";
 };
 
@@ -46,7 +47,7 @@ type SavedSharedSlideState = {
   title: string;
 };
 
-export function SharedSlideEditor({ mode }: SharedSlideEditorProps) {
+export function SharedSlideEditor({ mode, initialFolderId }: SharedSlideEditorProps) {
   const params = useParams<{ id?: string }>();
   const router = useRouter();
   const { user, loading, token } = useAuth();
@@ -204,7 +205,7 @@ export function SharedSlideEditor({ mode }: SharedSlideEditorProps) {
           Authorization: `Bearer ${idToken}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ title, markdown }),
+        body: JSON.stringify({ title, markdown, ...(mode === "new" ? { folderId: initialFolderId } : {}) }),
       });
       if (!response.ok) {
         throw new Error(t.sharedSlideSavedFailed);
