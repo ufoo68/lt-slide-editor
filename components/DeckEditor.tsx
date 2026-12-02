@@ -43,6 +43,7 @@ type Deck = {
 };
 
 type DeckEditorProps = {
+  initialFolderId?: string;
   mode: "new" | "edit";
 };
 
@@ -106,7 +107,7 @@ function slideStatsLabel(markdown: string) {
   return `${nonEmptyLines} lines`;
 }
 
-export function DeckEditor({ mode }: DeckEditorProps) {
+export function DeckEditor({ mode, initialFolderId }: DeckEditorProps) {
   const params = useParams<{ id?: string }>();
   const router = useRouter();
   const { user, loading, token } = useAuth();
@@ -583,7 +584,7 @@ export function DeckEditor({ mode }: DeckEditorProps) {
           Authorization: `Bearer ${idToken}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ title, markdown: normalizedMarkdown, presentationMinutes, visibility }),
+        body: JSON.stringify({ title, markdown: normalizedMarkdown, presentationMinutes, visibility, ...(mode === "new" ? { folderId: initialFolderId } : {}) }),
       });
       if (!response.ok) {
         throw new Error(t.saveFailed);

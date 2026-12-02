@@ -1,5 +1,6 @@
 import { DeckEditor } from "@/components/DeckEditor";
 
-export default function NewDeckPage() {
-  return <DeckEditor mode="new" />;
+export default async function NewDeckPage({ searchParams }: { searchParams: Promise<{ folderId?: string }> }) {
+  const { folderId } = await searchParams;
+  return <DeckEditor mode="new" initialFolderId={folderId} />;
 }

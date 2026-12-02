@@ -3,8 +3,10 @@ import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import { createSlide, listSlides } from "@/lib/database";
 import { splitSlides } from "@/lib/markdown";
+import { folderIdSchema } from "@/lib/folder-validation";
 
 const createSlideSchema = z.object({
+  folderId: folderIdSchema.nullable().optional(),
   title: z.string().trim().min(1).max(80),
   markdown: z
     .string()
@@ -40,7 +42,7 @@ export async function POST(request: NextRequest) {
     const user = await requireUser(request);
     const input = createSlideSchema.parse(await request.json());
 
-    const slide = await createSlide({ userId: user.id, title: input.title, markdown: input.markdown });
+    const slide = await createSlide({ userId: user.id, title: input.title, markdown: input.markdown, folderId: input.folderId });
 
     return NextResponse.json({ slide }, { status: 201 });
   } catch (error) {

@@ -5,6 +5,8 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, type Key, useEffect, useState } from "react";
 import { Button, Card, Chip, Tabs, Tooltip } from "ufoo-ui";
 import { Header } from "@/components/Header";
+import { FolderSelect, FolderToolbar, foldersForKind, useLibraryFolders } from "@/components/LibraryFolders";
+import { inFolder } from "@/lib/folders";
 import { LoadingBlock } from "@/components/LoadingBlock";
 import { SlideContent } from "@/components/SlideContent";
 import { useAuth } from "@/components/AuthProvider";
@@ -12,6 +14,7 @@ import { useLanguage } from "@/lib/i18n";
 import { parseDeckMarkdown, renderSlides, slideThemeClasses } from "@/lib/markdown";
 
 type DeckSummary = {
+  folderId?: string | null;
   id: string;
   markdown: string;
   title: string;
@@ -21,6 +24,7 @@ type DeckSummary = {
 };
 
 type SharedSlideSummary = {
+  folderId?: string | null;
   id: string;
   title: string;
   markdown: string;
@@ -28,6 +32,7 @@ type SharedSlideSummary = {
 };
 
 type MediaSummary = {
+  folderId?: string | null;
   contentType: string;
   id: string;
   filename: string;
@@ -125,6 +130,32 @@ function DashboardContent() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [listLoading, setListLoading] = useState(true);
+  const folderState = useLibraryFolders();
+  const [selectedFolders, setSelectedFolders] = useState({ decks: "all", shared: "all", media: "all" });
+  const selectedFolder = selectedFolders[activeTab];
+  const tabFolders = foldersForKind(folderState.folders, activeTab);
+  const visibleDecks = decks.filter((item) => inFolder(item, selectedFolder));
+  const visibleSlides = sharedSlides.filter((item) => inFolder(item, selectedFolder));
+  const visibleMedia = media.filter((item) => inFolder(item, selectedFolder));
+  const folderQuery = selectedFolder && selectedFolder !== "all" ? `?folderId=${encodeURIComponent(selectedFolder)}` : "";
+
+  async function folderAction(action: () => Promise<void>) {
+    setBusy(true);
+    setError(null);
+    try { await action(); }
+    catch { setError(t.folderFailed); throw new Error(t.folderFailed); }
+    finally { setBusy(false); }
+  }
+
+  function moveItem(id: string, folderId: string) {
+    void folderAction(async () => {
+      await folderState.mutate({ action: "move", kind: activeTab, itemId: id, folderId: folderId || null });
+      const update = <T extends { id: string; folderId?: string | null }>(items: T[]) => items.map((item) => item.id === id ? { ...item, folderId: folderId || null } : item);
+      if (activeTab === "decks") setDecks(update);
+      if (activeTab === "shared") setSharedSlides(update);
+      if (activeTab === "media") setMedia(update);
+    }).catch(() => {});
+  }
 
   useEffect(() => {
     function syncTabFromUrl() {
@@ -226,6 +257,7 @@ function DashboardContent() {
       const idToken = await token();
       const formData = new FormData();
       formData.set("file", file);
+      if (selectedFolder && selectedFolder !== "all") formData.set("folderId", selectedFolder);
       const response = await fetch("/api/media", {
         method: "POST",
         headers: { Authorization: `Bearer ${idToken}` },
@@ -302,7 +334,7 @@ function DashboardContent() {
               switch (activeTab) {
                 case "decks":
                   return (
-                    <Link className="w-full sm:w-auto" href="/presentations/new">
+                    <Link className="w-full sm:w-auto" href={`/presentations/new${folderQuery}`}>
                       <Button className="w-full sm:w-auto" variant="primary">
                         {t.createDeck}
                       </Button>
@@ -310,7 +342,7 @@ function DashboardContent() {
                   );
                 case "shared":
                   return (
-                    <Link className="w-full sm:w-auto" href="/shared-slides/new">
+                    <Link className="w-full sm:w-auto" href={`/shared-slides/new${folderQuery}`}>
                       <Button className="w-full sm:w-auto" variant="primary">
                         {t.createSharedSlide}
                       </Button>
@@ -333,7 +365,7 @@ function DashboardContent() {
                   );
                 default:
                   return (
-                    <Link className="w-full sm:w-auto" href="/presentations/new">
+                    <Link className="w-full sm:w-auto" href={`/presentations/new${folderQuery}`}>
                       <Button className="w-full sm:w-auto" variant="primary">
                         {t.createDeck}
                       </Button>
@@ -361,11 +393,33 @@ function DashboardContent() {
             </Tabs.Tab>
           </Tabs.List>
         </Tabs>
-        {error ? <p className="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</p> : null}
+        <FolderToolbar key={activeTab} folders={tabFolders} selected={selectedFolder}
+          disabled={busy || listLoading || folderState.loading || !!folderState.error}
+          onSelect={(id) => setSelectedFolders((current) => ({ ...current, [activeTab]: id }))}
+          onCreate={(name) => folderAction(async () => {
+            const data = await folderState.mutate({ action: "create", kind: activeTab, name });
+            if (!data) return;
+            folderState.setFolders((current) => [...current, data.folder]);
+            setSelectedFolders((current) => ({ ...current, [activeTab]: data.folder.id }));
+          })}
+          onRename={(name) => folderAction(async () => {
+            await folderState.mutate({ action: "rename", id: selectedFolder, name });
+            folderState.setFolders((current) => current.map((folder) => folder.id === selectedFolder ? { ...folder, name } : folder));
+          })}
+          onDelete={() => folderAction(async () => {
+            await folderState.mutate({ action: "delete", id: selectedFolder });
+            folderState.setFolders((current) => current.filter((folder) => folder.id !== selectedFolder));
+            const clear = <T extends { folderId?: string | null }>(items: T[]) => items.map((item) => item.folderId === selectedFolder ? { ...item, folderId: null } : item);
+            setDecks(clear); setSharedSlides(clear); setMedia(clear);
+            setSelectedFolders((current) => ({ ...current, [activeTab]: "" }));
+          })}
+        />
+        {folderState.error ? <p role="alert" className="mb-4 text-sm text-red-700">{folderState.error}</p> : null}
+        {error ? <p role="alert" className="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</p> : null}
         {listLoading ? <LoadingBlock label={t.loading} /> : null}
-        {!listLoading && activeTab === "decks" && decks.length ? (
+        {!listLoading && activeTab === "decks" && visibleDecks.length ? (
           <div className="grid gap-3">
-            {decks.map((deck) => (
+            {visibleDecks.map((deck) => (
               <Card className="border border-line bg-white/90 shadow-panel" key={deck.id}>
                 <Card.Content>
                   <div className="grid gap-3 sm:grid-cols-[12rem_minmax(0,1fr)_auto] sm:items-center">
@@ -379,7 +433,8 @@ function DashboardContent() {
                         <span>{t.updated}: {new Date(deck.updatedAt).toLocaleString(language === "ja" ? "ja-JP" : "en-US")}</span>
                       </div>
                     </div>
-                    <div className="flex items-center gap-1 sm:justify-end">
+                    <div className="flex min-w-0 flex-wrap items-center gap-1 sm:max-w-sm sm:justify-end">
+                      <FolderSelect folders={tabFolders} value={deck.folderId ?? ""} disabled={busy || folderState.loading || !!folderState.error} onChange={(id) => moveItem(deck.id, id)} />
                       {deck.visibility === "public" ? (
                         <Tooltip>
                           <Link href={`/view/${deck.slug}`} target="_blank">
@@ -418,19 +473,19 @@ function DashboardContent() {
             ))}
           </div>
         ) : null}
-        {!listLoading && activeTab === "decks" && !decks.length ? (
+        {!listLoading && activeTab === "decks" && !visibleDecks.length ? (
           <Card className="border border-dashed border-line bg-white/80">
             <Card.Content className="items-center p-6 text-center sm:p-10">
-            <p className="mb-4 font-semibold text-stone-700">{t.noDecks}</p>
-            <Link href="/presentations/new">
+            <p className="mb-4 font-semibold text-stone-700">{selectedFolder === "all" ? t.noDecks : t.emptyFolder}</p>
+            <Link href={`/presentations/new${folderQuery}`}>
               <Button variant="primary">{t.createDeck}</Button>
             </Link>
             </Card.Content>
           </Card>
         ) : null}
-        {!listLoading && activeTab === "media" && media.length ? (
+        {!listLoading && activeTab === "media" && visibleMedia.length ? (
           <div className="grid auto-rows-fr gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 min-[1800px]:grid-cols-6">
-            {media.map((item) => (
+            {visibleMedia.map((item) => (
               <Card className="h-full min-w-0 border border-line bg-white/90 shadow-panel" key={item.id}>
                 <Card.Content className="h-full min-w-0 content-start gap-2 p-3">
                 <div className="aspect-video min-w-0 overflow-hidden rounded-lg border border-line bg-paper">
@@ -442,6 +497,7 @@ function DashboardContent() {
                   )}
                 </div>
                 <h2 className="truncate text-sm font-black">{item.filename}</h2>
+                <FolderSelect folders={tabFolders} value={item.folderId ?? ""} disabled={busy || folderState.loading || !!folderState.error} onChange={(id) => moveItem(item.id, id)} />
                 <p className="text-xs text-stone-600">{Math.ceil(item.size / 1024)} KB</p>
                 <div className="flex min-w-0 items-center rounded-lg bg-stone-100">
                   <code className="min-w-0 flex-1 truncate bg-transparent p-2 text-xs">{item.markdown}</code>
@@ -482,10 +538,10 @@ function DashboardContent() {
             ))}
           </div>
         ) : null}
-        {!listLoading && activeTab === "media" && !media.length ? (
+        {!listLoading && activeTab === "media" && !visibleMedia.length ? (
           <Card className="border border-dashed border-line bg-white/80">
             <Card.Content className="flex flex-col items-center justify-center p-6 text-center sm:p-10">
-              <p className="mb-4 font-semibold text-stone-700">{t.noMedia}</p>
+              <p className="mb-4 font-semibold text-stone-700">{selectedFolder === "all" ? t.noMedia : t.emptyFolder}</p>
               <label className="cursor-pointer justify-center rounded-md bg-mint px-4 py-2 text-sm font-semibold text-white shadow-sm">
                 {t.uploadMedia}
                 <input
@@ -499,9 +555,9 @@ function DashboardContent() {
             </Card.Content>
           </Card>
         ) : null}
-        {!listLoading && activeTab === "shared" && sharedSlides.length ? (
+        {!listLoading && activeTab === "shared" && visibleSlides.length ? (
           <div className="grid gap-3">
-            {sharedSlides.map((slide) => (
+            {visibleSlides.map((slide) => (
               <Card className="border border-line bg-white/90 shadow-panel" key={slide.id}>
                 <Card.Content>
                   <div className="grid gap-3 sm:grid-cols-[12rem_minmax(0,1fr)_auto] sm:items-center">
@@ -513,7 +569,8 @@ function DashboardContent() {
                       </p>
                       <p className="mt-2 truncate text-sm text-stone-600">{slide.markdown.split("\n").slice(0, 2).join(" ")}</p>
                     </div>
-                    <div className="flex items-center gap-1 sm:justify-end">
+                    <div className="flex min-w-0 flex-wrap items-center gap-1 sm:max-w-sm sm:justify-end">
+                      <FolderSelect folders={tabFolders} value={slide.folderId ?? ""} disabled={busy || folderState.loading || !!folderState.error} onChange={(id) => moveItem(slide.id, id)} />
                       <Tooltip>
                         <Button
                           isIconOnly
@@ -542,11 +599,11 @@ function DashboardContent() {
             ))}
           </div>
         ) : null}
-        {!listLoading && activeTab === "shared" && !sharedSlides.length ? (
+        {!listLoading && activeTab === "shared" && !visibleSlides.length ? (
           <Card className="border border-dashed border-line bg-white/80">
             <Card.Content className="items-center p-6 text-center sm:p-10">
-            <p className="mb-4 font-semibold text-stone-700">{t.noSharedSlides}</p>
-            <Link href="/shared-slides/new">
+            <p className="mb-4 font-semibold text-stone-700">{selectedFolder === "all" ? t.noSharedSlides : t.emptyFolder}</p>
+            <Link href={`/shared-slides/new${folderQuery}`}>
               <Button variant="primary">{t.createSharedSlide}</Button>
             </Link>
             </Card.Content>

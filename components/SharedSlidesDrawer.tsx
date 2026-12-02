@@ -1,10 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
+import { FolderSelect, foldersForKind, useLibraryFolders } from "@/components/LibraryFolders";
+import { inFolder } from "@/lib/folders";
 import { LoadingBlock } from "@/components/LoadingBlock";
 import { useLanguage } from "@/lib/i18n";
 
 export type LibrarySlide = {
+  folderId?: string | null;
   id: string;
   title: string;
   markdown: string;
@@ -29,6 +33,9 @@ export function SharedSlidesDrawer({
   onInsertSlide,
 }: SharedSlidesDrawerProps) {
   const { t } = useLanguage();
+  const folderState = useLibraryFolders();
+  const [selectedFolder, setSelectedFolder] = useState("all");
+  const visibleItems = slides.filter((item) => inFolder(item, selectedFolder));
 
   return (
     <div className="fixed inset-0 z-40">
@@ -48,11 +55,13 @@ export function SharedSlidesDrawer({
         <Link className="rounded-md bg-mint px-4 py-3 text-center text-sm font-semibold text-white" href="/shared-slides/new">
           {t.createSharedSlide}
         </Link>
+        <FolderSelect folders={foldersForKind(folderState.folders, "shared")} value={selectedFolder} onChange={setSelectedFolder} filter disabled={folderState.loading || !!folderState.error} />
+        {folderState.error ? <p role="alert" className="text-sm text-red-700">{folderState.error}</p> : null}
         {error ? <p className="rounded-md bg-red-50 p-3 text-sm text-red-700">{error}</p> : null}
         <div className="grid gap-2">
           {isLoading ? <LoadingBlock label={t.sharedSlidesLoading} /> : null}
-          {!isLoading && slides.length ? (
-            slides.map((slide) => (
+          {!isLoading && visibleItems.length ? (
+            visibleItems.map((slide) => (
               <article className="rounded-md border border-line bg-white p-3" key={slide.id}>
                 <div className="min-w-0">
                   <h3 className="truncate text-sm font-black">{slide.title}</h3>
@@ -76,7 +85,7 @@ export function SharedSlidesDrawer({
             ))
           ) : !isLoading ? (
             <div className="rounded-md border border-dashed border-line bg-white p-4">
-              <p className="text-sm text-stone-600">{t.noSharedSlides}</p>
+              <p className="text-sm text-stone-600">{selectedFolder === "all" ? t.noSharedSlides : t.emptyFolder}</p>
             </div>
           ) : null}
         </div>
