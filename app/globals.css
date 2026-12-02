@@ -161,7 +161,7 @@ body {
 
 .public-slide-frame {
   max-height: 100%;
-  width: min(100cqw, calc(100cqh * 3 / 4));
+  width: min(100cqw, calc(100cqh * 16 / 9));
 }
 
 .public-slide-content {
@@ -198,10 +198,6 @@ body {
 }
 
 @media (min-width: 640px) {
-  .public-slide-frame {
-    width: min(100cqw, calc(100cqh * 16 / 9));
-  }
-
   .public-slide-content h1 {
     font-size: 1.85rem;
     margin-bottom: 0.9rem;

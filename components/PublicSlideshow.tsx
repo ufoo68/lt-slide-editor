@@ -230,7 +230,7 @@ export function PublicSlideshow({
 
         <section className="public-slide-stage flex min-h-0 flex-1 items-center justify-center px-2 py-2 sm:px-6 sm:py-4 lg:px-10">
           <div className="public-slide-frame">
-            <div className={`aspect-[3/4] overflow-hidden rounded-lg shadow-panel sm:aspect-video ${themeClasses.slide}`}>
+            <div className={`aspect-video overflow-hidden rounded-lg shadow-panel ${themeClasses.slide}`}>
               <div className="relative h-full">
                 {settings.header ? (
                   <div className="pointer-events-none absolute left-6 right-6 top-4 z-10 truncate text-sm font-semibold opacity-60 sm:left-10 sm:right-10 lg:left-14 lg:right-14">
