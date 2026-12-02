@@ -1,7 +1,59 @@
 "use client";
 
+import { useState } from "react";
 import { Button } from "ufoo-ui";
 import { useLanguage } from "@/lib/i18n";
+
+function DeckTokenField({ token }: { token: string }) {
+  const { t } = useLanguage();
+  const [copyStatus, setCopyStatus] = useState<"idle" | "copying" | "copied" | "failed">("idle");
+
+  async function copyToken() {
+    setCopyStatus("copying");
+    try {
+      await navigator.clipboard.writeText(token);
+      setCopyStatus("copied");
+    } catch {
+      setCopyStatus("failed");
+    }
+  }
+
+  return (
+    <div className="grid min-w-0 gap-1">
+      <div className="relative min-w-0">
+        <textarea
+          aria-label={t.deckAgentToken}
+          className="block h-16 w-full resize-none rounded-md border border-ufoo-panel-border bg-[#15171d] p-2 pr-14 font-mono text-xs leading-5 text-ufoo-ink outline-none"
+          readOnly
+          value={token}
+        />
+        <Button
+          aria-label={t.copyDeckAgentToken}
+          className="absolute right-1 top-1 h-11 w-11 min-w-11 px-0"
+          isDisabled={copyStatus === "copying"}
+          size="sm"
+          title={t.copyDeckAgentToken}
+          variant="outline"
+          onPress={copyToken}
+        >
+          <svg aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24">
+            {copyStatus === "copied" ? (
+              <path d="m5 12 4 4L19 6" />
+            ) : (
+              <>
+                <rect height="14" rx="2" width="14" x="8" y="8" />
+                <path d="M16 8V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4" />
+              </>
+            )}
+          </svg>
+        </Button>
+      </div>
+      <p aria-live="polite" className={`text-xs ${copyStatus === "failed" ? "text-red-300" : "text-ufoo-muted"}`}>
+        {copyStatus === "copied" ? t.deckAgentTokenCopied : copyStatus === "failed" ? t.clipboardFailed : null}
+      </p>
+    </div>
+  );
+}
 
 export type SlideAgentResult = {
   markdown: string;
@@ -106,12 +158,7 @@ export function SlideAgentPanel({
           </Button>
         </div>
         {deckAgentToken ? (
-          <textarea
-            aria-label={t.deckAgentToken}
-            className="h-16 resize-none rounded-md border border-ufoo-panel-border bg-[#15171d] p-2 font-mono text-xs leading-5 text-ufoo-ink outline-none"
-            readOnly
-            value={deckAgentToken}
-          />
+          <DeckTokenField key={deckAgentToken} token={deckAgentToken} />
         ) : null}
       </div>
 

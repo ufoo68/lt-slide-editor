@@ -16,6 +16,7 @@ import {
   ToolbarGroup,
 } from "ufoo-ui";
 import { useAuth } from "@/components/AuthProvider";
+import { MobileDeckEditor } from "@/components/MobileDeckEditor";
 import { DeckEditorToolbar } from "@/components/DeckEditorToolbar";
 import { Header } from "@/components/Header";
 import { LoadingBlock } from "@/components/LoadingBlock";
@@ -127,7 +128,6 @@ export function DeckEditor({ mode }: DeckEditorProps) {
   const [activeSlideIndex, setActiveSlideIndex] = useState(0);
   const [fullMarkdownOpen, setFullMarkdownOpen] = useState(false);
   const [mobileAiAgentOpen, setMobileAiAgentOpen] = useState(false);
-  const [mobilePreviewOpen, setMobilePreviewOpen] = useState(false);
   const [visibility, setVisibility] = useState<"private" | "public">("private");
   const [savedState, setSavedState] = useState<SavedDeckState>(initialSavedState);
   const [status, setStatus] = useState<string | null>(null);
@@ -475,16 +475,6 @@ export function DeckEditor({ mode }: DeckEditorProps) {
     setMarkdown(joinEditableSlides(nextSlides, parsedMarkdown.frontMatter));
   }
 
-  function goPreviousSlide() {
-    setActiveSlideIndex((index) => Math.max(0, index - 1));
-  }
-
-  function goNextSlide() {
-    if (safeActiveSlideIndex < slides.length - 1) {
-      setActiveSlideIndex((index) => index + 1);
-    }
-  }
-
   function addNewSlideAtEnd() {
     const nextSlides = [...slides, ""];
     setMarkdown(joinEditableSlides(nextSlides, parsedMarkdown.frontMatter));
@@ -650,8 +640,23 @@ export function DeckEditor({ mode }: DeckEditorProps) {
 
   return (
     <>
-      <Header />
-      <main className="flex min-h-[calc(100dvh-4rem-1px)] w-full flex-col gap-3 px-3 py-3 sm:px-4 sm:py-5 lg:h-[calc(100dvh-4rem-1px)] lg:gap-3 lg:overflow-hidden lg:py-3">
+      <MobileDeckEditor
+        title={title} markdown={markdown} activeMarkdown={activeSlideMarkdown}
+        activeIndex={safeActiveSlideIndex} slides={slideNavigatorItems}
+        settings={parsedMarkdown.settings} busy={busy} unsaved={hasUnsavedChanges}
+        minutes={presentationMinutes} visibility={visibility}
+        onTitleChange={setTitle} onMarkdownChange={updateActiveSlide}
+        onSelect={setActiveSlideIndex} onAdd={addNewSlideAtEnd}
+        onDelete={deleteActiveSlide} onSave={save}
+        onPresent={() => setPresentationPreviewOpen(true)}
+        onTheme={() => setThemeSettingsOpen(true)}
+        onMedia={() => setMediaOpen(true)} onLibrary={() => setLibraryOpen(true)}
+        onAi={() => setMobileAiAgentOpen(true)} onFullMarkdown={() => setFullMarkdownOpen(true)}
+        onMinutesChange={setPresentationMinutes} onVisibilityChange={setVisibility}
+        onStatus={setStatus} onError={setError}
+      />
+      <div className="hidden lg:block"><Header /></div>
+      <main className="hidden lg:flex min-h-[calc(100dvh-4rem-1px)] w-full flex-col gap-3 px-3 py-3 sm:px-4 sm:py-5 lg:h-[calc(100dvh-4rem-1px)] lg:gap-3 lg:overflow-hidden lg:py-3">
         <DeckEditorToolbar
           busy={busy}
           hasUnsavedChanges={hasUnsavedChanges}
@@ -666,70 +671,6 @@ export function DeckEditor({ mode }: DeckEditorProps) {
           onTitleChange={setTitle}
           onVisibilityChange={setVisibility}
         />
-
-        <div className="flex justify-end lg:hidden">
-          <PdfExportButton markdown={markdown} title={title} onStatus={setStatus} onError={setError} />
-        </div>
-
-        <section className="grid min-h-0 flex-1 content-start gap-2 lg:hidden">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-sm font-semibold text-stone-600">{t.slidePage}: {safeActiveSlideIndex + 1}</span>
-            <div className="flex flex-wrap items-center justify-end gap-2">
-              <Button size="sm" variant="primary" onPress={() => setMobileAiAgentOpen(true)}>
-                {t.aiAgent}
-              </Button>
-              <Button size="sm" variant="outline" onPress={() => setMobilePreviewOpen((open) => !open)}>
-                {mobilePreviewOpen ? t.pageEdit : t.preview}
-              </Button>
-              <Button size="sm" variant="outline" onPress={() => setThemeSettingsOpen(true)}>
-                {t.themeSettings}
-              </Button>
-              <Button size="sm" variant="outline" onPress={() => setFullMarkdownOpen(true)}>
-                {t.fullMarkdown}
-              </Button>
-            </div>
-          </div>
-          <div className="grid grid-cols-4 gap-2">
-            <Button aria-label={t.previousPage} isDisabled={safeActiveSlideIndex === 0} size="sm" variant="outline" onPress={goPreviousSlide}>
-              ‹
-            </Button>
-            <Button aria-label={t.nextPage} isDisabled={safeActiveSlideIndex >= slides.length - 1} size="sm" variant="outline" onPress={goNextSlide}>
-              ›
-            </Button>
-            <Button aria-label={t.newPage} size="sm" variant="outline" onPress={addNewSlideAtEnd}>
-              +
-            </Button>
-            <Button aria-label={t.deletePage} size="sm" variant="outline" onPress={deleteActiveSlide}>
-              <svg aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24">
-                <path d="M3 6h18" />
-                <path d="M8 6V4h8v2" />
-                <path d="M19 6l-1 15H6L5 6" />
-                <path d="M10 11v6" />
-                <path d="M14 11v6" />
-              </svg>
-            </Button>
-          </div>
-          {mobilePreviewOpen ? (
-            <div className="grid min-h-[42dvh] place-items-center rounded-lg border border-line bg-paper p-2">
-              <SlidePreview
-                activeIndex={safeActiveSlideIndex}
-                className="w-full"
-                compact
-                hideControls
-                markdown={markdown}
-                onActiveIndexChange={setActiveSlideIndex}
-              />
-            </div>
-          ) : (
-            <textarea
-              className="editor-markdown-textarea min-h-[42dvh] resize-none rounded-lg border border-line p-3 font-mono text-sm leading-6 outline-mint"
-              onKeyDown={(event) => insertTextareaTab(event, updateActiveSlide)}
-              onChange={(event) => updateActiveSlide(event.target.value)}
-              spellCheck={false}
-              value={activeSlideMarkdown}
-            />
-          )}
-        </section>
 
         <EditorShell
           className={`deck-editor-shell hidden min-h-0 flex-1 rounded-lg bg-ufoo-dark text-ufoo-ink lg:grid ${
@@ -991,7 +932,7 @@ export function DeckEditor({ mode }: DeckEditorProps) {
         </EditorShell>
       </main>
       {error || status ? (
-        <div className="pointer-events-none fixed bottom-4 right-4 z-60 grid w-[calc(100vw-2rem)] max-w-sm gap-2">
+        <div className="pointer-events-none fixed bottom-40 right-4 z-60 lg:bottom-4 grid w-[calc(100vw-2rem)] max-w-sm gap-2">
           {error ? (
             <div className="pointer-events-auto flex items-start gap-3 rounded-md border border-red-200 bg-red-50 p-3 text-sm font-semibold text-red-700 shadow-2xl">
               <p className="min-w-0 flex-1">{error}</p>

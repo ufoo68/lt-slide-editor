@@ -34,6 +34,69 @@ body {
   color: #0f172a;
 }
 
+/* The mobile editor keeps the slide and filmstrip in one viewport. */
+@media (max-width: 1023px) {
+  .mobile-deck-editor {
+    display: flex;
+    flex-direction: column;
+    height: min(100dvh, var(--mobile-editor-height, 100dvh));
+    overflow: hidden;
+    background: #101218;
+    color: #e8eaed;
+    padding-top: env(safe-area-inset-top);
+  }
+
+  .mobile-editor-header { display: flex; align-items: center; gap: 2px; padding: 6px 8px; border-bottom: 1px solid #30343d; background: #191c24; }
+  .mobile-icon-button { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 44px; height: 44px; border-radius: 50%; }
+  .mobile-deck-editor button { cursor: pointer; }
+  .mobile-deck-editor button:disabled { cursor: default; opacity: .35; }
+  .mobile-deck-editor button:focus-visible, .mobile-deck-editor a:focus-visible { outline: 2px solid #a8c7fa; outline-offset: -2px; }
+  .mobile-deck-editor button:not(:disabled):active { background-color: #ffffff15; }
+  .mobile-editor-title { display: block; width: 100%; min-width: 0; background: transparent; font-size: 16px; font-weight: 500; outline-offset: 2px; }
+  .mobile-save-status { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; color: #aeb5c3; }
+  .mobile-save-button { color: #a8c7fa; }
+  .mobile-editor-stage { display: grid; flex: 1; min-height: 0; overflow: hidden; padding: 16px 12px; background: #0d0f14; }
+  .mobile-slide-preview { height: 100%; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+  .mobile-slide-preview > div { border-radius: 2px; }
+  .mobile-slide-preview .slide-content { padding: 5% 6%; }
+  .mobile-slide-preview .slide-content h1 { font-size: 6cqw; margin-bottom: 3cqw; }
+  .mobile-slide-preview .slide-content h2 { font-size: 5cqw; margin-bottom: 2.5cqw; }
+  .mobile-slide-preview .slide-content p, .mobile-slide-preview .slide-content li { font-size: 3.7cqw; }
+  .mobile-slide-preview .slide-content ul, .mobile-slide-preview .slide-content ol { margin: 2cqw 0; padding-left: 5cqw; }
+  .mobile-slide-preview .slide-content pre { font-size: 2.7cqw; padding: 2.5cqw; }
+  .mobile-slide-preview .slide-content code:not(pre code) { padding: .2cqw .6cqw; }
+  .mobile-slide-preview > div > div > .absolute { font-size: 2.3cqw; }
+  .mobile-editor-stage.is-editing { padding: 0; }
+  .mobile-slide-textarea { width: 100%; height: 100%; min-height: 0; resize: none; padding: 16px; border: 0; border-radius: 0; font: 16px/1.7 monospace; outline-offset: -2px; }
+  .mobile-slide-position { display: flex; align-items: center; justify-content: center; gap: 12px; height: 44px; flex-shrink: 0; font-size: 12px; color: #aeb5c3; }
+  .mobile-filmstrip { display: flex; align-items: center; gap: 10px; flex-shrink: 0; overflow-x: auto; overscroll-behavior-x: contain; padding: 10px 12px 14px; border-top: 1px solid #30343d; scrollbar-width: thin; }
+  .mobile-thumbnail { display: flex; align-items: flex-start; gap: 5px; width: 132px; flex-shrink: 0; text-align: left; border-radius: 4px; }
+  .mobile-thumbnail-number { padding-top: 3px; font-size: 10px; color: #aeb5c3; }
+  .mobile-thumbnail-frame { position: relative; width: 116px; aspect-ratio: 16 / 9; border: 2px solid #454954; border-radius: 4px; overflow: hidden; }
+  .mobile-thumbnail[aria-current="true"] .mobile-thumbnail-frame { border-color: #a8c7fa; }
+  .mobile-thumbnail[aria-current="true"] .mobile-thumbnail-number { color: #a8c7fa; }
+  .mobile-thumbnail .slide-thumbnail-content h1 { font-size: 8px; margin-bottom: 3px; }
+  .mobile-thumbnail .slide-thumbnail-content h2 { font-size: 7px; margin-bottom: 2px; }
+  .mobile-thumbnail .slide-thumbnail-content p, .mobile-thumbnail .slide-thumbnail-content li { font-size: 5px; }
+  .mobile-thumbnail .slide-thumbnail-content pre { font-size: 4px; padding: 2px; }
+  .mobile-thumbnail-header, .mobile-thumbnail-footer { position: absolute; left: 8px; right: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 4px; opacity: .6; }
+  .mobile-thumbnail-header { top: 3px; }
+  .mobile-thumbnail-footer { bottom: 3px; }
+  .mobile-add-slide { display: grid; place-items: center; flex-shrink: 0; width: 52px; height: 64px; border: 1px dashed #454954; border-radius: 4px; color: #a8c7fa; }
+  .mobile-editor-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); flex-shrink: 0; padding: 4px 8px max(4px, env(safe-area-inset-bottom)); border-top: 1px solid #30343d; background: #191c24; }
+  .mobile-editor-actions button { display: flex; min-height: 52px; align-items: center; justify-content: center; flex-direction: column; gap: 3px; border-radius: 12px; font-size: 11px; }
+  .mobile-editor-actions button[aria-pressed="true"] { background: #a8c7fa20; color: #a8c7fa; }
+  .mobile-editor-sheet { position: fixed; inset: auto 0 0; margin: 0 auto; width: 100%; max-width: 600px; max-height: 85dvh; padding: 0 0 env(safe-area-inset-bottom); border: 1px solid #454954; border-bottom: 0; border-radius: 20px 20px 0 0; background: #20232c; color: #e8eaed; overflow-y: auto; }
+  .mobile-editor-sheet::backdrop { background: #0009; }
+  .mobile-sheet-heading { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px; border-bottom: 1px solid #454954; }
+  .mobile-sheet-heading h2 { font-size: 16px; font-weight: 600; }
+  .mobile-sheet-content { display: grid; gap: 4px; padding: 8px 16px 16px; }
+  .mobile-sheet-content > button, .mobile-sheet-content > label { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 8px 12px; border-radius: 8px; text-align: left; font-size: 14px; }
+  .mobile-sheet-content input[type="number"] { width: 64px; padding: 8px; border: 1px solid #626774; border-radius: 6px; font-size: 16px; }
+  .mobile-sheet-content input[type="checkbox"] { width: 22px; height: 22px; accent-color: #a8c7fa; }
+  .mobile-sheet-content .mobile-delete-slide { color: #ffb4ab; }
+}
+
 .deck-editor-shell {
   grid-template-rows: auto minmax(0, 1fr) auto;
   height: 100%;
