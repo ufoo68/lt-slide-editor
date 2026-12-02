@@ -5,11 +5,12 @@ import { useEffect, useRef } from "react";
 type SlideContentProps = {
   className?: string;
   html: string;
+  onReady?: () => void;
 };
 
 let mermaidRenderCounter = 0;
 
-export function SlideContent({ className, html }: SlideContentProps) {
+export function SlideContent({ className, html, onReady }: SlideContentProps) {
   const ref = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -84,12 +85,14 @@ export function SlideContent({ className, html }: SlideContentProps) {
       if (process.env.NODE_ENV === "development") {
         console.warn("Mermaid rendering skipped", error);
       }
+    }).finally(() => {
+      if (!cancelled) onReady?.();
     });
 
     return () => {
       cancelled = true;
     };
-  }, [html]);
+  }, [html, onReady]);
 
   return <article className={className} dangerouslySetInnerHTML={{ __html: html }} ref={ref} />;
 }

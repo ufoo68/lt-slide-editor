@@ -21,6 +21,7 @@ import { Header } from "@/components/Header";
 import { LoadingBlock } from "@/components/LoadingBlock";
 import { MediaLibraryDrawer, type MediaLibraryItem } from "@/components/MediaLibraryDrawer";
 import { PublicSlideshow } from "@/components/PublicSlideshow";
+import { PdfExportButton } from "@/components/PdfExportButton";
 import { SharedSlidesDrawer, type LibrarySlide } from "@/components/SharedSlidesDrawer";
 import { SlideAgentPanel, type SlideAgentMessage, type SlideAgentResult } from "@/components/SlideAgentUi";
 import { SlideContent } from "@/components/SlideContent";
@@ -666,6 +667,10 @@ export function DeckEditor({ mode }: DeckEditorProps) {
           onVisibilityChange={setVisibility}
         />
 
+        <div className="flex justify-end lg:hidden">
+          <PdfExportButton markdown={markdown} title={title} onStatus={setStatus} onError={setError} />
+        </div>
+
         <section className="grid min-h-0 flex-1 content-start gap-2 lg:hidden">
           <div className="flex items-center justify-between gap-2">
             <span className="text-sm font-semibold text-stone-600">{t.slidePage}: {safeActiveSlideIndex + 1}</span>
@@ -781,6 +786,7 @@ export function DeckEditor({ mode }: DeckEditorProps) {
                 />
               </ToolbarGroup>
               <ToolbarGroup label={t.presentationView}>
+                <PdfExportButton markdown={markdown} title={title} onStatus={setStatus} onError={setError} />
                 <ToolButton
                   icon="▣"
                   label={t.presentationView}

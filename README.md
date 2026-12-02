@@ -25,6 +25,14 @@ To use Gemini fact checking with Google Search grounding, set
 `GEMINI_API_KEY` in `.env.local`. The default model is
 `gemini-2.5-flash`; override it with `GEMINI_MODEL` if needed.
 
+## PDF Export
+
+In the deck editor, select **PDFエクスポート / Export PDF**, then choose
+**Save as PDF** in the browser's print dialog. Each slide uses a widescreen
+16:9 page (13⅓ × 7.5 inches) with no margins. The export includes current
+unsaved edits, blank pages, the selected theme, headers, footers, images,
+and rendered Mermaid diagrams. Videos remain static in the PDF.
+
 ## Codex / External Skill Access
 
 For external slide-generation workflows, open a saved deck and issue a
