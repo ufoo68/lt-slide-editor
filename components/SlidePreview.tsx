@@ -3,7 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import type { PointerEvent } from "react";
 import { parseDeckMarkdown, renderSlides, slideThemeClasses } from "@/lib/markdown";
-import { SlideContent } from "@/components/SlideContent";
+import { SlideCanvas } from "@/components/SlideCanvas";
 import { useLanguage } from "@/lib/i18n";
 
 type SlidePreviewProps = {
@@ -324,23 +324,12 @@ export function SlidePreview({
         }}
         onPointerUp={finishMediaDrag}
       >
-        <div className="relative h-full">
-          {settings.header ? (
-            <div className="pointer-events-none absolute left-4 right-4 top-3 z-10 truncate text-xs font-semibold opacity-60 sm:left-6 sm:right-6">
-              {settings.header}
-            </div>
-          ) : null}
-          <SlideContent
-            className={`slide-content flex h-full flex-col justify-center ${compact ? "p-3 pt-7 pb-7 sm:p-4 sm:pt-8 sm:pb-8" : "p-4 pt-9 pb-9 sm:p-6 sm:pt-10 sm:pb-10 lg:p-8 lg:pt-12 lg:pb-12"} ${editableMedia ? "slide-content-editable" : ""}`}
-            html={current.html}
-            key={`${current.index}-${current.html}-${mermaidRenderVersion}`}
-          />
-          {settings.footer ? (
-            <div className="pointer-events-none absolute bottom-3 left-4 right-4 z-10 truncate text-xs font-semibold opacity-60 sm:left-6 sm:right-6">
-              {settings.footer}
-            </div>
-          ) : null}
-        </div>
+        <SlideCanvas
+          editableMedia={editableMedia}
+          html={current.html}
+          key={`${current.index}-${mermaidRenderVersion}`}
+          settings={settings}
+        />
       </div>
       {hideControls ? null : (
         <div className="grid grid-cols-[1fr_auto_auto_1fr] items-center gap-2 sm:gap-3">

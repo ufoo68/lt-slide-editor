@@ -58,14 +58,6 @@ body {
   .mobile-editor-stage { display: grid; flex: 1; min-height: 0; overflow: hidden; padding: 16px 12px; background: #0d0f14; }
   .mobile-slide-preview { height: 100%; min-height: 0; grid-template-rows: minmax(0, 1fr); }
   .mobile-slide-preview > div { border-radius: 2px; }
-  .mobile-slide-preview .slide-content { padding: 5% 6%; }
-  .mobile-slide-preview .slide-content h1 { font-size: 6cqw; margin-bottom: 3cqw; }
-  .mobile-slide-preview .slide-content h2 { font-size: 5cqw; margin-bottom: 2.5cqw; }
-  .mobile-slide-preview .slide-content p, .mobile-slide-preview .slide-content li { font-size: 3.7cqw; }
-  .mobile-slide-preview .slide-content ul, .mobile-slide-preview .slide-content ol { margin: 2cqw 0; padding-left: 5cqw; }
-  .mobile-slide-preview .slide-content pre { font-size: 2.7cqw; padding: 2.5cqw; }
-  .mobile-slide-preview .slide-content code:not(pre code) { padding: .2cqw .6cqw; }
-  .mobile-slide-preview > div > div > .absolute { font-size: 2.3cqw; }
   .mobile-editor-stage.is-editing { padding: 0; }
   .mobile-slide-textarea { width: 100%; height: 100%; min-height: 0; resize: none; padding: 16px; border: 0; border-radius: 0; font: 16px/1.7 monospace; outline-offset: -2px; }
   .mobile-slide-position { display: flex; align-items: center; justify-content: center; gap: 12px; height: 44px; flex-shrink: 0; font-size: 12px; color: #aeb5c3; }
@@ -162,99 +154,6 @@ body {
 .public-slide-frame {
   max-height: 100%;
   width: min(100cqw, calc(100cqh * 16 / 9));
-}
-
-.public-slide-content {
-  container-type: size;
-  overflow: hidden;
-}
-
-.public-slide-content h1 {
-  font-size: clamp(0.9rem, 6.8cqh, 1.28rem);
-  margin-bottom: clamp(0.24rem, 2cqh, 0.5rem);
-}
-
-.public-slide-content h2 {
-  font-size: clamp(0.8rem, 5.6cqh, 1.08rem);
-  margin-bottom: clamp(0.18rem, 1.6cqh, 0.4rem);
-}
-
-.public-slide-content p,
-.public-slide-content li {
-  font-size: clamp(0.64rem, 3.8cqh, 0.86rem);
-  line-height: 1.35;
-}
-
-.public-slide-content ul,
-.public-slide-content ol {
-  margin: clamp(0.1rem, 1.3cqh, 0.28rem) 0;
-  padding-left: clamp(0.7rem, 5cqh, 1rem);
-}
-
-.public-slide-content pre {
-  font-size: clamp(0.5rem, 2.8cqh, 0.64rem);
-  line-height: 1.28;
-  padding: clamp(0.18rem, 2cqh, 0.42rem);
-}
-
-@media (min-width: 640px) {
-  .public-slide-content h1 {
-    font-size: 1.85rem;
-    margin-bottom: 0.9rem;
-  }
-
-  .public-slide-content h2 {
-    font-size: 1.55rem;
-    margin-bottom: 0.75rem;
-  }
-
-  .public-slide-content p,
-  .public-slide-content li {
-    font-size: 1.18rem;
-    line-height: 1.5;
-  }
-
-  .public-slide-content ul,
-  .public-slide-content ol {
-    margin: 0.75rem 0;
-    padding-left: 1.35rem;
-  }
-
-  .public-slide-content pre {
-    font-size: 0.92rem;
-    line-height: 1.48;
-    padding: 0.8rem;
-  }
-}
-
-@media (min-width: 1024px) {
-  .public-slide-content h1 {
-    font-size: 2.55rem;
-    margin-bottom: 1.2rem;
-  }
-
-  .public-slide-content h2 {
-    font-size: 2rem;
-    margin-bottom: 1rem;
-  }
-
-  .public-slide-content p,
-  .public-slide-content li {
-    font-size: 1.55rem;
-    line-height: 1.55;
-  }
-
-  .public-slide-content ul,
-  .public-slide-content ol {
-    margin: 1rem 0;
-    padding-left: 1.5rem;
-  }
-
-  .public-slide-content pre {
-    font-size: 1.08rem;
-    line-height: 1.55;
-    padding: 1rem;
-  }
 }
 
 @layer utilities {
@@ -494,6 +393,89 @@ body {
   outline: 2px solid #00f3ff;
   outline-offset: 2px;
 }
+
+.slide-canvas {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  text-size-adjust: none;
+  -webkit-text-size-adjust: none;
+}
+
+.slide-canvas-layout {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1280px;
+  height: 720px;
+  transform-origin: center;
+}
+
+.slide-canvas .slide-canvas-content {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  justify-content: center;
+  padding: 64px 76px;
+  overflow: hidden;
+  font-size: 40px;
+  line-height: 1.55;
+}
+
+.slide-canvas .slide-canvas-content h1 {
+  font-size: 64px;
+  margin: 0 0 32px;
+}
+
+.slide-canvas .slide-canvas-content h2 {
+  font-size: 56px;
+  margin: 0 0 28px;
+}
+
+.slide-canvas .slide-canvas-content p,
+.slide-canvas .slide-canvas-content li {
+  font-size: 40px;
+  line-height: 1.55;
+}
+
+.slide-canvas .slide-canvas-content ul,
+.slide-canvas .slide-canvas-content ol {
+  margin: 24px 0;
+  padding-left: 56px;
+}
+
+.slide-canvas .slide-canvas-content pre {
+  font-size: 30px;
+  line-height: 1.55;
+  padding: 28px;
+}
+
+.slide-canvas .slide-canvas-content pre.mermaid:not(.mermaid-error) {
+  padding: 0;
+}
+
+.slide-canvas .slide-canvas-content code:not(pre code) {
+  padding: 2px 7px;
+}
+
+.slide-canvas-header,
+.slide-canvas-footer {
+  position: absolute;
+  left: 56px;
+  right: 56px;
+  z-index: 10;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  font-size: 28px;
+  font-weight: 600;
+  opacity: .6;
+}
+
+.slide-canvas-header { top: 32px; }
+.slide-canvas-footer { bottom: 32px; }
 
 .slide-content.slide-content-editable .slide-media-absolute:hover {
   cursor: move;
