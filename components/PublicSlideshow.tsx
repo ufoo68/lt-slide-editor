@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { SlideContent } from "@/components/SlideContent";
+import { useAuth } from "@/components/AuthProvider";
+import { SlideCanvas } from "@/components/SlideCanvas";
 import { useLanguage } from "@/lib/i18n";
 import { defaultSlideDeckSettings, slideThemeClasses, type SlideDeckSettings } from "@/lib/markdown";
 
@@ -40,6 +42,9 @@ export function PublicSlideshow({
   slides,
 }: PublicSlideshowProps) {
   const { t } = useLanguage();
+  const { user } = useAuth();
+  const returnHref = user ? "/dashboard" : "/";
+  const returnLabel = user ? t.dashboard : t.backToHome;
   const [active, setActive] = useState(() => clampSlideIndex(initialActive, slides.length));
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [mermaidRenderVersion, setMermaidRenderVersion] = useState(0);
@@ -152,8 +157,17 @@ export function PublicSlideshow({
 
   if (!current) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-ink px-4 text-white">
+      <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-ink px-4 text-white">
         <p className="text-lg font-semibold">{t.noPublicSlides}</p>
+        {onClose ? (
+          <button className="min-h-11 rounded-md border border-white/20 px-4 text-sm font-semibold" onClick={close} type="button">
+            {t.close}
+          </button>
+        ) : (
+          <Link className="flex min-h-11 items-center rounded-md border border-white/20 px-4 text-sm font-semibold" href={returnHref}>
+            {returnLabel}
+          </Link>
+        )}
       </main>
     );
   }
@@ -162,9 +176,23 @@ export function PublicSlideshow({
     <main className={`h-[100dvh] overflow-hidden ${themeClasses.chrome}`}>
       <div className="flex h-full min-h-0 flex-col">
         <header className="shrink-0 flex min-h-12 flex-col gap-2 border-b border-white/10 px-3 py-2 sm:min-h-16 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-3 sm:px-4 sm:py-3">
-          <div className="min-w-0 self-stretch sm:self-auto">
-            <h1 className="truncate text-lg font-black">{title}</h1>
-            <p className={`text-xs font-semibold ${themeClasses.meta}`}>{t.updatedLabel} {updatedAt}</p>
+          <div className="flex min-w-0 items-center gap-2 self-stretch sm:flex-1 sm:self-auto">
+            {!onClose ? (
+              <Link
+                aria-label={returnLabel}
+                className="grid h-11 w-11 shrink-0 place-items-center rounded-md border border-white/20 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2"
+                href={returnHref}
+                title={returnLabel}
+              >
+                <svg aria-hidden="true" className="h-5 w-5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24">
+                  <path d="m14 6-6 6 6 6M8 12h12" />
+                </svg>
+              </Link>
+            ) : null}
+            <div className="min-w-0">
+              <h1 className="truncate text-lg font-black">{title}</h1>
+              <p className={`text-xs font-semibold ${themeClasses.meta}`}>{t.updatedLabel} {updatedAt}</p>
+            </div>
           </div>
           <div className="grid grid-cols-4 items-center gap-2 sm:flex">
             <div
@@ -231,23 +259,11 @@ export function PublicSlideshow({
         <section className="public-slide-stage flex min-h-0 flex-1 items-center justify-center px-2 py-2 sm:px-6 sm:py-4 lg:px-10">
           <div className="public-slide-frame">
             <div className={`aspect-video overflow-hidden rounded-lg shadow-panel ${themeClasses.slide}`}>
-              <div className="relative h-full">
-                {settings.header ? (
-                  <div className="pointer-events-none absolute left-6 right-6 top-4 z-10 truncate text-sm font-semibold opacity-60 sm:left-10 sm:right-10 lg:left-14 lg:right-14">
-                    {settings.header}
-                  </div>
-                ) : null}
-                <SlideContent
-                  className="slide-content public-slide-content flex h-full flex-col justify-center p-2 pt-5 pb-5 sm:p-10 sm:pt-14 sm:pb-14 lg:p-14 lg:pt-16 lg:pb-16"
-                  html={current.html}
-                  key={`${current.index}-${current.html}-${mermaidRenderVersion}`}
-                />
-                {settings.footer ? (
-                  <div className="pointer-events-none absolute bottom-4 left-6 right-6 z-10 truncate text-sm font-semibold opacity-60 sm:left-10 sm:right-10 lg:left-14 lg:right-14">
-                    {settings.footer}
-                  </div>
-                ) : null}
-              </div>
+              <SlideCanvas
+                html={current.html}
+                key={`${current.index}-${mermaidRenderVersion}`}
+                settings={settings}
+              />
             </div>
           </div>
         </section>
