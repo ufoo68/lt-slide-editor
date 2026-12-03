@@ -1,4 +1,4 @@
-const CACHE_NAME = "lt-slide-editor-v1";
+const CACHE_NAME = "lt-slide-editor-v2";
 const APP_SHELL = ["/", "/manifest.webmanifest", "/lt-slide-editor-icon.svg"];
 
 self.addEventListener("install", (event) => {

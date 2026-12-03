@@ -63,7 +63,13 @@ npm run dev:local
 
 Then verify `http://localhost:3000` responds.
 
-## PR Workflow
+## Completion and Production Deployment
+
+For implementation and fix requests in this repository, the default scope includes production deployment. After implementing the requested changes, run the required checks, publish and merge a PR into `master`, wait for the Cloud Run deployment workflow to succeed, and verify the changed behavior or assets at `https://lt-slide-editor.ufoo68.com` before reporting completion. Do not stop at a local change, commit, or draft PR, and do not ask for an additional deployment confirmation: the user has authorized this workflow by default. If the user explicitly requests local-only work, a draft, review-only work, or no deployment, follow that narrower scope.
+
+Keep unrelated uncommitted work out of the deployment. Use a clean worktree based on the latest `origin/master` when necessary. Report any failed check or deployment blocker clearly; do not claim production reflection until deployment and verification succeed.
+
+## Publishing Changes
 
 Use the GitHub CLI (`gh`) from the beginning for all GitHub authentication, repository, issue, check, and pull-request operations. Do not try a GitHub app or connector first and then fall back to `gh`.
 
@@ -86,4 +92,4 @@ PR descriptions should include:
 - user/developer impact
 - validation commands run
 
-Open draft PRs with `gh pr create --draft` by default unless the user asks for ready-for-review. When the PR body is multiline, write it to a temporary Markdown file and pass it with `--body-file`.
+For the default implementation-to-production workflow, create a ready-for-review PR, wait for its required checks, and merge it to trigger deployment. Open a draft PR only when the user requests a draft or the work is explicitly incomplete. When the PR body is multiline, write it to a temporary Markdown file and pass it with `--body-file`.
