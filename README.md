@@ -87,6 +87,8 @@ The skill generates the deck title from the content and sends `title` with the M
 
 The isolated renderer loads uploaded app media and inline data images. Upload external images first. Production includes Chromium and Japanese fonts; locally use Chrome/Chromium (or set `CHROMIUM_EXECUTABLE_PATH`). Run `scripts/harness/validate-render.mjs` against a local app on port 3100 with `FIRESTORE_EMULATOR_HOST=localhost:8080` and `PORT=3100` set on the app. Set `HARNESS_BASE_URL` to change the harness URL. The complete agent workflow is in [the bundled skill](skills/lt-slide-editor/SKILL.md).
 
+Cloud Run uses 1 GiB of memory to accommodate the app and its isolated Chromium renderer. Rendering is serialized per instance to bound concurrent browser memory use.
+
 ## Common Commands
 
 ```bash
