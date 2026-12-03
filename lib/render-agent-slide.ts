@@ -1,6 +1,5 @@
 import { existsSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { chromium } from "playwright-core";
 import { parseDeckMarkdown, renderSlides } from "@/lib/markdown";
 import { collectSlideRenderReport } from "@/lib/slide-render-report";
 
@@ -15,6 +14,7 @@ export async function renderAgentSlide(markdown: string, slideNumber: number, pn
   let browser;
   let deadline: ReturnType<typeof setTimeout> | undefined;
   try {
+    const { chromium } = await import("playwright-core");
     const executablePath = process.env.CHROMIUM_EXECUTABLE_PATH || [
       "/usr/bin/chromium",
       "C:/Program Files/Google/Chrome/Application/chrome.exe",
