@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 
 type LogoProps = {
   href?: string;
@@ -6,23 +7,24 @@ type LogoProps = {
 };
 
 export function Logo({ href = "/", size = "md" }: LogoProps) {
-  const markSize = size === "lg" ? "h-14 w-14" : "h-9 w-9";
-  const titleSize = size === "lg" ? "text-4xl sm:text-5xl md:text-7xl" : "text-base sm:text-lg";
-  const subtitleSize = size === "lg" ? "text-sm" : "text-[0.6rem]";
+  const large = size === "lg";
 
   const content = (
-    <span className="inline-flex min-w-0 items-center gap-3 text-foreground">
-      <span className={`${markSize} relative grid shrink-0 place-items-center overflow-hidden rounded-lg bg-ink shadow-panel`}>
-        <span className="absolute inset-0 bg-[linear-gradient(135deg,rgba(47,125,109,0.95),rgba(63,95,127,0.85)_46%,rgba(202,92,70,0.9))]" />
-        <span className="absolute left-1.5 top-1.5 h-2 w-2 rounded-full bg-white/85" />
-        <span className="absolute bottom-1.5 right-1.5 h-2.5 w-5 rounded-sm border border-white/80" />
-        <span className="relative font-black tracking-tight text-white">LT</span>
-      </span>
-      <span className="grid min-w-0 leading-none">
-        <span className={`${titleSize} truncate font-black tracking-normal`}>
+    <span className={`inline-flex min-w-0 text-foreground ${large ? "flex-col items-start gap-6" : "items-center gap-3"}`}>
+      <Image
+        alt=""
+        aria-hidden="true"
+        src="/lt-slide-editor-icon.svg"
+        width={large ? 88 : 40}
+        height={large ? 88 : 40}
+        className={`shrink-0 ${large ? "h-[88px] w-[88px]" : "h-10 w-10"}`}
+        unoptimized
+      />
+      <span className={`grid min-w-0 ${large ? "gap-4" : "gap-1"}`}>
+        <span className={large ? "text-4xl font-bold leading-[1.08] tracking-[-0.045em] sm:text-5xl md:text-6xl" : "truncate text-base font-semibold leading-tight tracking-tight sm:text-lg"}>
           LT Slide Editor
         </span>
-        <span className={`${subtitleSize} mt-1 truncate font-black uppercase tracking-[0.22em] text-mint`}>
+        <span className={`font-medium uppercase text-mint ${large ? "text-[0.65rem] leading-relaxed tracking-[0.26em] sm:text-xs" : "truncate text-[0.55rem] leading-normal tracking-[0.18em]"}`}>
           Markdown Deck Studio
         </span>
       </span>
