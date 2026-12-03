@@ -60,9 +60,27 @@ try {
   if (process.env.HARNESS_SCREENSHOT_PATH) await writeFile(process.env.HARNESS_SCREENSHOT_PATH, image);
   const saved = await (await fetch(`${base}/api/ai/deck-agent/render?deckId=${deckId}`, { headers })).json();
   assert.equal(saved.revision, overlap.revision);
+  const discovery = await (await fetch(`${base}/api/ai/deck-agent?deckId=${deckId}`, { headers })).json();
+  assert(discovery.titleGeneration.includes("title"));
+  const apply = async (markdown, title) => {
+    const response = await fetch(`${base}/api/ai/deck-agent`, {
+      method: "PUT", headers, body: JSON.stringify({ deckId, markdown, title }),
+    });
+    assert.equal(response.status, 200);
+    return (await response.json()).result;
+  };
+  await deck.update({ title: "新しいLT" });
+  const generated = await apply('---\ntheme: light\n---\n```md\n# Not the title\n```\n\n# **自動生成**と`コード`のタイトル');
+  assert.equal(generated.title, "自動生成とコードのタイトル");
+  assert.equal((await deck.get()).data().title, generated.title);
+  assert.equal((await apply("# Follow-up heading")).title, generated.title, "Existing title should survive small edits");
+  assert.equal((await apply("# Content", "ユーザー指定タイトル")).title, "ユーザー指定タイトル");
+  await deck.update({ title: "Untitled" });
+  assert.equal((await apply("Body without a heading")).title, "Untitled");
+  assert.equal(Array.from((await apply(`# ${"あ".repeat(150)}`)).title).length, 120);
   await deck.update({ agentTokenHash: null });
   assert.equal((await fetch(`${base}/api/ai/deck-agent/render?deckId=${deckId}`, { headers })).status, 401);
-  console.log("Render harness passed: auth, overlap correction, draft isolation, clipping, Mermaid, network isolation, PNG, revision and revocation");
+  console.log("Render harness passed: auth, overlap correction, draft isolation, clipping, Mermaid, network isolation, PNG, revision, automatic titles and revocation");
 } finally {
   await deck.delete();
   await db.terminate();

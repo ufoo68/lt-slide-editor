@@ -4,6 +4,7 @@ import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import { parseDeckAgentToken, verifyDeckAgentToken } from "@/lib/deck-agent-token";
 import { getDeckAiHistory, getDeckById, saveDeckAiHistory, updateDeckByToken } from "@/lib/database";
+import { resolveAgentDeckTitle } from "@/lib/deck-title";
 
 const requestSchema = z.object({
   applyToDeck: z.boolean().optional().default(false),
@@ -279,6 +280,7 @@ export async function GET(request: NextRequest) {
     }
 
     return NextResponse.json({
+      titleGeneration: "Generate a concise deck title from the slide content and send it as title in PUT along with markdown. No manual title input is needed. Honor explicit user titles; preserve the current title for small edits unless asked to rename it.",
       rendering: {
         endpoint: "/api/ai/deck-agent/render",
         authentication: "Same Bearer deck token; never put the token in a URL",
@@ -310,11 +312,12 @@ export async function PUT(request: NextRequest) {
     }
 
     const markdown = stripMarkdownFence(input.markdown);
-    await updateDeckByToken(input.deckId, { markdown, title: input.title });
+    const title = resolveAgentDeckTitle(markdown, deck.title, input.title);
+    await updateDeckByToken(input.deckId, { markdown, title });
 
     return NextResponse.json({
       applied: true,
-      result: { markdown, notes: input.notes, title: input.title ?? deck.title },
+      result: { markdown, notes: input.notes, title },
     });
   } catch (error) {
     if (error instanceof Response) return error;

@@ -20,7 +20,7 @@ Extract `deckId` from the token's second dot-separated segment. Do not ask the u
 
 1. Call `GET /api/ai/deck-agent?deckId=DECK_ID` with the deck token as Bearer authentication.
 2. Use the returned title, duration, and current Markdown as context.
-3. Create a concise deck title and the complete replacement Markdown deck yourself. Do not ask Gemini or another model to generate it.
+3. Automatically create a concise, content-specific deck title and the complete replacement Markdown yourself. Do not ask the user to type or approve a title separately. Honor an explicitly requested title. For small edits, keep an existing meaningful title unless asked to rename it. Do not ask Gemini or another model to generate the deck.
 4. When images are useful, upload them through `POST /api/ai/deck-agent/media`, then insert the returned `media.markdown` in the appropriate slide.
 5. Before saving, render every slide through `POST /api/ai/deck-agent/render` with the candidate Markdown. Inspect the measured layout and PNG, then revise and render again until unintended overlaps, clipping, and load errors are resolved. Follow the render workflow below.
 6. When the user wants the result saved, call `PUT /api/ai/deck-agent` with the title and the exact Markdown that passed rendering checks.
@@ -51,7 +51,7 @@ PUT fields:
 
 - `deckId`: Required; extract it from the token.
 - `markdown`: Required complete replacement deck; maximum 60,000 characters.
-- `title`: Optional deck title; maximum 120 characters. Create and send one for new or substantially revised decks.
+- `title`: Maximum 120 characters. **Always send it from the skill**, generated automatically from the content for new/substantially revised decks, or preserved for small edits. It updates the deck name shown in the editor and list, not just the first slide heading. The API accepts omission for older clients: a placeholder title such as `新しいLT` or `Untitled` then falls back to the first Markdown heading; an existing meaningful title is retained.
 - `notes`: Optional short change summary; maximum 2,000 characters.
 
 Successful responses have this shape:
