@@ -7,12 +7,13 @@ import type { SlideDeckSettings } from "@/lib/markdown";
 type SlideCanvasProps = {
   editableMedia?: boolean;
   html: string;
+  onReady?: () => void;
   settings: SlideDeckSettings;
 };
 
 // Both editor and presentation render the same slide, then scale the whole canvas.
 // Text wrapping, SVGs, and authored pixel dimensions stay independent of viewport size.
-export function SlideCanvas({ editableMedia = false, html, settings }: SlideCanvasProps) {
+export function SlideCanvas({ editableMedia = false, html, onReady, settings }: SlideCanvasProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0);
 
@@ -34,6 +35,7 @@ export function SlideCanvas({ editableMedia = false, html, settings }: SlideCanv
           <SlideContent
             className={`slide-content slide-canvas-content ${editableMedia ? "slide-content-editable" : ""}`}
             html={html}
+            onReady={onReady}
           />
           {settings.footer ? <div className="slide-canvas-footer">{settings.footer}</div> : null}
         </div>

@@ -77,6 +77,16 @@ agent. External Codex skills should use GET and PUT so generation happens in
 Codex and only deck storage happens in LT Slide Editor. Revoke and reissue the
 Deck token from the AI panel if it is exposed.
 
+External agents can inspect actual slide rendering before saving:
+
+The skill generates the deck title from the content and sends `title` with the Markdown, so no separate manual title entry is needed. Explicit user titles take priority, and small edits preserve an existing meaningful title. Older clients that omit `title` get a first-heading fallback when the current title is a placeholder such as `新しいLT` or `Untitled`.
+
+- `POST /api/ai/deck-agent/render` accepts `deckId`, candidate `markdown`, a 1-based `slide` (default 1), and `format` (`json` or `png`). It does not save the draft.
+- `GET /api/ai/deck-agent/render?deckId=DECK_ID&slide=1` renders a saved slide; add `&format=png` for a screenshot. Both methods require the same Bearer deck token.
+- JSON includes the 1280×720 canvas, text fragments and media bounds in pixels, overlap candidates, out-of-bounds elements, load errors, blocked URLs, slide count, and the exact Markdown's SHA-256 revision. Media positions remain percentages of the whole canvas. Inspect PNGs and adjust Markdown until unintended collisions are resolved.
+
+The isolated renderer loads uploaded app media and inline data images. Upload external images first. Production includes Chromium and Japanese fonts; locally use Chrome/Chromium (or set `CHROMIUM_EXECUTABLE_PATH`). Run `scripts/harness/validate-render.mjs` against a local app on port 3100 with `FIRESTORE_EMULATOR_HOST=localhost:8080` and `PORT=3100` set on the app. Set `HARNESS_BASE_URL` to change the harness URL. The complete agent workflow is in [the bundled skill](skills/lt-slide-editor/SKILL.md).
+
 ## Common Commands
 
 ```bash

@@ -22,6 +22,8 @@ External Codex skills should not use Firebase user authentication. Use a deck-sc
 6. Generate the complete Markdown in Codex.
 7. Call `PUT /api/ai/deck-agent` to save that Markdown directly to the deck.
 
+Before saving, call `POST /api/ai/deck-agent/render` with `deckId`, complete candidate `markdown`, and a 1-based `slide` number for every slide. The default JSON response includes actual rendered element coordinates, overlap candidates, clipping and media/Mermaid errors. Request `format: "png"` to visually inspect the same slide. Adjust media percentage coordinates or simplify/split content and render again. Save the exact checked Markdown, then verify saved slides via `GET /api/ai/deck-agent/render?deckId=DECK_ID&slide=1`. See `skills/lt-slide-editor/SKILL.md` for the complete render contract and limitations.
+
 Deck tokens are scoped to a single deck. If a token appears in logs, chat, or a PR, revoke it from the AI panel and issue a new one.
 
 ## API Contract
