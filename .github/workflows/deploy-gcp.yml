@@ -70,6 +70,7 @@ jobs:
             --region "${REGION}" \
             --allow-unauthenticated \
             --port 8080 \
+            --memory 1Gi \
             --set-env-vars NEXT_PUBLIC_FIREBASE_API_KEY="${NEXT_PUBLIC_FIREBASE_API_KEY}" \
             --set-env-vars NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN="${NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN}" \
             --set-env-vars NEXT_PUBLIC_FIREBASE_PROJECT_ID="${NEXT_PUBLIC_FIREBASE_PROJECT_ID}" \
