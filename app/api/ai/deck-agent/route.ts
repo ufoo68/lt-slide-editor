@@ -279,6 +279,11 @@ export async function GET(request: NextRequest) {
     }
 
     return NextResponse.json({
+      rendering: {
+        endpoint: "/api/ai/deck-agent/render",
+        authentication: "Same Bearer deck token; never put the token in a URL",
+        instructions: "Before saving, POST {deckId, markdown, slide, format} for every slide (1-based). Inspect JSON element bounds, overlaps, outOfBounds, loadErrors, and PNG (format: png). Adjust media percentage positions or simplify/split content and render again. Save the exact verified Markdown, then GET the saved render to recheck.",
+      },
       deck: {
         id: deck.id,
         markdown: deck.markdown,
